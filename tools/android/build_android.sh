@@ -34,7 +34,7 @@ detect_ndk() {
       "$HOME/Android/Sdk/ndk/"* \
       "/opt/android-ndk"* \
       "/mnt/c/Users/"*"/AppData/Local/Android/Sdk/ndk/"* \
-      "/mnt/e/Unity/"*"/Editor/Data/PlaybackEngines/AndroidPlayer/NDK" \
+      "/mnt/"?"/Unity/"*"/Editor/Data/PlaybackEngines/AndroidPlayer/NDK" \
       "/mnt/c/Program Files/Unity/Hub/Editor/"*"/Editor/Data/PlaybackEngines/AndroidPlayer/NDK"
     do
       [[ -e "$glob" ]] && printf '%s\n' "$glob"
