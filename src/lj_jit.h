@@ -509,6 +509,8 @@ typedef struct jit_State {
   size_t szmcarea;	/* Size of current mcode area. */
   size_t szallmcarea;	/* Total size of all allocated mcode areas. */
   uintptr_t mcmin, mcmax;	/* Mcode allocation range. */
+  uint32_t mcodeal_cnt;	/* Consecutive OS mcode allocation failures. */
+  uint8_t mcpool_owned;	/* 1 if this state owns the static VA mcode pool. */
 
   TValue errinfo;	/* Additional info element for trace errors. */
 

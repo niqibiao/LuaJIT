@@ -26,6 +26,7 @@
 #include "lj_jit.h"
 #include "lj_ircall.h"
 #include "lj_iropt.h"
+#include "lj_mcode.h"
 #include "lj_target.h"
 #endif
 #include "lj_trace.h"
@@ -734,8 +735,11 @@ static uint32_t jit_cpudetect(void)
 static void jit_init(lua_State *L)
 {
   jit_State *J = L2J(L);
-  J->flags = jit_cpudetect() | JIT_F_ON | JIT_F_OPT_DEFAULT;
+  uint32_t on = lj_mcode_exec_allowed() ? JIT_F_ON : 0;
+  J->flags = jit_cpudetect() | on | JIT_F_OPT_DEFAULT;
   memcpy(J->param, jit_param_default, sizeof(J->param));
+  if (on)
+    lj_mcode_acquire(J);
 #if LJ_TARGET_UNALIGNED
   G(L)->tmptv.u64 = U64x(0000504d,4d500000);
 #endif

@@ -293,8 +293,8 @@ int lj_trace_flushall(lua_State *L)
   J->freetrace = 0;
   /* Clear penalty cache. */
   memset(J->penalty, 0, sizeof(J->penalty));
-  /* Free the whole machine code and invalidate all exit stub groups. */
-  lj_mcode_free(J);
+  /* Reset/free the whole machine code and invalidate all exit stub groups. */
+  lj_mcode_reset(J);
   memset(J->exitstubgroup, 0, sizeof(J->exitstubgroup));
   lj_vmevent_send(J2G(J), TRACE,
     setstrV(V, V->top++, lj_str_newlit(V, "flush"));
@@ -509,6 +509,13 @@ static void trace_stop(jit_State *J)
   TraceNo traceno = J->cur.traceno;
   GCtrace *T = J->curfinal;
 
+  /* Patch parent exit and commit mcode before publishing bytecode/links. */
+  if (op == BC_JMP) {
+    lj_assertJ(J->parent != 0 && J->cur.root != 0, "not a side trace");
+    lj_asm_patchexit(J, traceref(J, J->parent), J->exitno, J->cur.mcode);
+  }
+  lj_mcode_commit(J, J->cur.mcode);
+
   switch (op) {
   case BC_FORL:
     setbc_op(pc+bc_j(J->cur.startins), BC_JFORI);  /* Patch FORI, too. */
@@ -531,9 +538,6 @@ static void trace_stop(jit_State *J)
     *pc = BCINS_AD(BC_JLOOP, J->cur.snap[0].nslots, traceno);
     goto addroot;
   case BC_JMP:
-    /* Patch exit branch in parent to side trace entry. */
-    lj_assertJ(J->parent != 0 && J->cur.root != 0, "not a side trace");
-    lj_asm_patchexit(J, traceref(J, J->parent), J->exitno, J->cur.mcode);
     /* Avoid compiling a side trace twice (stack resizing uses parent exit). */
     {
       SnapShot *snap = &traceref(J, J->parent)->snap[J->exitno];
@@ -559,8 +563,6 @@ static void trace_stop(jit_State *J)
     break;
   }
 
-  /* Commit new mcode only after all patching is done. */
-  lj_mcode_commit(J, J->cur.mcode);
   J->postproc = LJ_POST_NONE;
   trace_save(J, T);
 

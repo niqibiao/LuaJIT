@@ -681,7 +681,11 @@
 #endif
 
 #ifndef LJ_PAGESIZE
+#if defined(__ANDROID__)
+#define LJ_PAGESIZE		16384
+#else
 #define LJ_PAGESIZE		4096
+#endif
 #endif
 
 /* Various workarounds for embedded operating systems or weak C runtimes. */
@@ -710,7 +714,7 @@ extern void *LJ_WIN_LOADLIBA(const char *path);
 #endif
 #endif
 
-#if defined(LUAJIT_NO_UNWIND) || __GNU_COMPACT_EH__ || defined(__symbian__) || LJ_TARGET_IOS || LJ_TARGET_PS3 || LJ_TARGET_PS4 || LJ_TARGET_PS5
+#if defined(LUAJIT_NO_UNWIND) || __GNU_COMPACT_EH__ || defined(__ANDROID__) || defined(__symbian__) || LJ_TARGET_IOS || LJ_TARGET_PS3 || LJ_TARGET_PS4 || LJ_TARGET_PS5
 #define LJ_NO_UNWIND		1
 #endif
 

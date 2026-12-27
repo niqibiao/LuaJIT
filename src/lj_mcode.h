@@ -17,6 +17,21 @@ LJ_FUNC void lj_mcode_sync(void *start, void *end);
 #include "lj_jit.h"
 
 LJ_FUNC void lj_mcode_free(jit_State *J);
+LJ_FUNC void lj_mcode_reset(jit_State *J);
+LJ_FUNC int lj_mcode_exec_allowed(void);
+LJ_FUNC void lj_mcode_acquire(jit_State *J);
+
+typedef struct MCodePoolStats {
+  void *base;
+  size_t size;
+  size_t used;
+  size_t active_hi;
+  void *owner;
+  uint32_t resets;
+  int exec_probed;
+} MCodePoolStats;
+
+LJ_FUNC void lj_mcode_pool_stats(MCodePoolStats *st);
 LJ_FUNC MCode *lj_mcode_reserve(jit_State *J, MCode **lim);
 LJ_FUNC void lj_mcode_commit(jit_State *J, MCode *m);
 LJ_FUNC void lj_mcode_abort(jit_State *J);

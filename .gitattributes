@@ -1,1 +1,2 @@
 /.relver export-subst
+tools/android/*.sh text eol=lf

@@ -21,6 +21,7 @@
 #include "lj_strfmt.h"
 #if LJ_HASJIT
 #include "lj_jit.h"
+#include "lj_mcode.h"
 #endif
 #if LJ_HASFFI
 #include "lj_ccallback.h"
@@ -266,7 +267,7 @@ int luaJIT_setmode(lua_State *L, int idx, int mode)
     } else {
       if (!(mode & LUAJIT_MODE_ON))
 	G2J(g)->flags &= ~(uint32_t)JIT_F_ON;
-      else
+      else if (lj_mcode_exec_allowed())
 	G2J(g)->flags |= (uint32_t)JIT_F_ON;
       lj_dispatch_update(g, 0);
     }
